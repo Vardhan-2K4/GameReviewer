@@ -1,7 +1,7 @@
 from flask import Flask, render_template, url_for, flash, redirect, request
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
-from flask_login import LoginManager, UserMixin, current_user
+from flask_login import LoginManager, UserMixin, login_user, current_user, logout_user, login_required
 import os
 
 # --- App Configuration ---
@@ -12,6 +12,9 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'si
 db = SQLAlchemy(app)
 bcrypt = Bcrypt(app)
 login_manager = LoginManager(app)
+# This tells Flask-Login where to redirect users if they try to access a page that requires login
+login_manager.login_view = 'login'
+login_manager.login_message_category = 'info'
 
 # --- User Loader for Flask-Login ---
 @login_manager.user_loader
@@ -48,26 +51,36 @@ def home():
 
 @app.route("/register", methods=['GET', 'POST'])
 def register():
-    # If the user is already logged in, redirect them to the home page
     if current_user.is_authenticated:
         return redirect(url_for('home'))
-    
-    # If the form is submitted (POST request)
     if request.method == 'POST':
-        # Hash the password from the form
         hashed_password = bcrypt.generate_password_hash(request.form.get('password')).decode('utf-8')
-        # Create a new user instance
         user = User(username=request.form.get('username'), email=request.form.get('email'), password=hashed_password)
-        # Add and commit the new user to the database
         db.session.add(user)
         db.session.commit()
-        # Show a success message
         flash('Your account has been created! You can now log in.', 'success')
-        # Redirect to the login page
         return redirect(url_for('login'))
-        
-    # If it's a GET request, just show the registration page
     return render_template('register.html', title='Register')
+
+@app.route("/login", methods=['GET', 'POST'])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for('home'))
+    if request.method == 'POST':
+        user = User.query.filter_by(email=request.form.get('email')).first()
+        # Check if the user exists and the password is correct
+        if user and bcrypt.check_password_hash(user.password, request.form.get('password')):
+            login_user(user, remember=True)
+            flash('You have been logged in!', 'success')
+            return redirect(url_for('home'))
+        else:
+            flash('Login Unsuccessful. Please check email and password.', 'danger')
+    return render_template('login.html', title='Login')
+
+@app.route("/logout")
+def logout():
+    logout_user()
+    return redirect(url_for('home'))
 
 
 if __name__ == '__main__':
