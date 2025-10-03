@@ -12,7 +12,6 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'si
 db = SQLAlchemy(app)
 bcrypt = Bcrypt(app)
 login_manager = LoginManager(app)
-# This tells Flask-Login where to redirect users if they try to access a page that requires login
 login_manager.login_view = 'login'
 login_manager.login_message_category = 'info'
 
@@ -47,7 +46,10 @@ class Review(db.Model):
 @app.route("/")
 @app.route("/home")
 def home():
-    return render_template('home.html')
+    # Query all reviews from the database
+    reviews = Review.query.all()
+    # Pass the reviews to the template
+    return render_template('home.html', reviews=reviews)
 
 @app.route("/register", methods=['GET', 'POST'])
 def register():
@@ -68,10 +70,8 @@ def login():
         return redirect(url_for('home'))
     if request.method == 'POST':
         user = User.query.filter_by(email=request.form.get('email')).first()
-        # Check if the user exists and the password is correct
         if user and bcrypt.check_password_hash(user.password, request.form.get('password')):
             login_user(user, remember=True)
-            flash('You have been logged in!', 'success')
             return redirect(url_for('home'))
         else:
             flash('Login Unsuccessful. Please check email and password.', 'danger')
@@ -81,6 +81,25 @@ def login():
 def logout():
     logout_user()
     return redirect(url_for('home'))
+
+@app.route("/account")
+@login_required
+def account():
+    return render_template('account.html', title='Account')
+
+@app.route("/review/new", methods=['GET', 'POST'])
+@login_required # This decorator protects the route
+def new_review():
+    if request.method == 'POST':
+        review = Review(game_title=request.form.get('title'), 
+                        rating=request.form.get('rating'), 
+                        content=request.form.get('content'), 
+                        author=current_user)
+        db.session.add(review)
+        db.session.commit()
+        flash('Your review has been created!', 'success')
+        return redirect(url_for('home'))
+    return render_template('create_review.html', title='New Review', legend='New Game Review')
 
 
 if __name__ == '__main__':

@@ -1,4 +1,20 @@
 {% extends "layout.html" %}
 {% block content %}
-    <h1>Welcome to GameReviewer!</h1>
+    <h1 class="mb-4">Recent Reviews</h1>
+    {% for review in reviews|reverse %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h5 class="card-title">{{ review.game_title }}</h5>
+                    <small class="text-muted">Rating: {{ review.rating }}/10</small>
+                </div>
+                <p class="card-text">{{ review.content }}</p>
+                <small class="text-muted">By {{ review.author.username }}</small>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No reviews yet. Be the first to post one!
+        </div>
+    {% endfor %}
 {% endblock content %}

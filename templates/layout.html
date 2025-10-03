@@ -18,7 +18,8 @@
                 <a class="navbar-brand" href="{{ url_for('home') }}">GameReviewer</a>
                 <div class="navbar-nav ms-auto">
                     {% if current_user.is_authenticated %}
-                        <a class="nav-item nav-link" href="#">Account</a>
+                        <a class="nav-item nav-link" href="{{ url_for('new_review') }}">New Review</a>
+                        <a class="nav-item nav-link" href="{{ url_for('account') }}">Account</a>
                         <a class="nav-item nav-link" href="{{ url_for('logout') }}">Logout</a>
                     {% else %}
                         <a class="nav-item nav-link" href="{{ url_for('login') }}">Login</a>
