@@ -46,9 +46,7 @@ class Review(db.Model):
 @app.route("/")
 @app.route("/home")
 def home():
-    # Query all reviews from the database
     reviews = Review.query.all()
-    # Pass the reviews to the template
     return render_template('home.html', reviews=reviews)
 
 @app.route("/register", methods=['GET', 'POST'])
@@ -88,7 +86,7 @@ def account():
     return render_template('account.html', title='Account')
 
 @app.route("/review/new", methods=['GET', 'POST'])
-@login_required # This decorator protects the route
+@login_required
 def new_review():
     if request.method == 'POST':
         review = Review(game_title=request.form.get('title'), 
@@ -100,6 +98,26 @@ def new_review():
         flash('Your review has been created!', 'success')
         return redirect(url_for('home'))
     return render_template('create_review.html', title='New Review', legend='New Game Review')
+
+@app.route("/review/<int:review_id>/update", methods=['GET', 'POST'])
+@login_required
+def update_review(review_id):
+    review = Review.query.get_or_404(review_id)
+    # Authorization check: only the author can update the review
+    if review.author != current_user:
+        flash('You are not authorized to edit this review.', 'danger')
+        return redirect(url_for('home'))
+    
+    if request.method == 'POST':
+        review.game_title = request.form.get('title')
+        review.rating = request.form.get('rating')
+        review.content = request.form.get('content')
+        db.session.commit()
+        flash('Your review has been updated!', 'success')
+        return redirect(url_for('home'))
+    
+    # Pre-populate the form with the current review data
+    return render_template('create_review.html', title='Update Review', legend='Update Game Review', review=review)
 
 
 if __name__ == '__main__':

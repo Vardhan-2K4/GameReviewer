@@ -10,6 +10,12 @@
                 </div>
                 <p class="card-text">{{ review.content }}</p>
                 <small class="text-muted">By {{ review.author.username }}</small>
+
+                {% if review.author == current_user %}
+                    <div class="mt-2">
+                        <a href="{{ url_for('update_review', review_id=review.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                    </div>
+                {% endif %}
             </div>
         </div>
     {% else %}
