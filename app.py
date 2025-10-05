@@ -89,9 +89,9 @@ def account():
 @login_required
 def new_review():
     if request.method == 'POST':
-        review = Review(game_title=request.form.get('title'), 
-                        rating=request.form.get('rating'), 
-                        content=request.form.get('content'), 
+        review = Review(game_title=request.form.get('title'),
+                        rating=request.form.get('rating'),
+                        content=request.form.get('content'),
                         author=current_user)
         db.session.add(review)
         db.session.commit()
@@ -103,11 +103,9 @@ def new_review():
 @login_required
 def update_review(review_id):
     review = Review.query.get_or_404(review_id)
-    # Authorization check: only the author can update the review
     if review.author != current_user:
         flash('You are not authorized to edit this review.', 'danger')
         return redirect(url_for('home'))
-    
     if request.method == 'POST':
         review.game_title = request.form.get('title')
         review.rating = request.form.get('rating')
@@ -115,9 +113,21 @@ def update_review(review_id):
         db.session.commit()
         flash('Your review has been updated!', 'success')
         return redirect(url_for('home'))
-    
-    # Pre-populate the form with the current review data
     return render_template('create_review.html', title='Update Review', legend='Update Game Review', review=review)
+
+@app.route("/review/<int:review_id>/delete", methods=['POST'])
+@login_required
+def delete_review(review_id):
+    review = Review.query.get_or_404(review_id)
+    # Authorization check
+    if review.author != current_user:
+        flash('You are not authorized to delete this review.', 'danger')
+        return redirect(url_for('home'))
+    
+    db.session.delete(review)
+    db.session.commit()
+    flash('Your review has been deleted!', 'success')
+    return redirect(url_for('home'))
 
 
 if __name__ == '__main__':
