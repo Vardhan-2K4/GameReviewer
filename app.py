@@ -119,7 +119,6 @@ def update_review(review_id):
 @login_required
 def delete_review(review_id):
     review = Review.query.get_or_404(review_id)
-    # Authorization check
     if review.author != current_user:
         flash('You are not authorized to delete this review.', 'danger')
         return redirect(url_for('home'))
