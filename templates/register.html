@@ -1,6 +1,6 @@
 {% extends "layout.html" %}
 {% block content %}
-    <div class="content-section col-md-6">
+    <div class="content-section col-md-6 mx-auto">
         <form method="POST" action="">
             <fieldset class="form-group">
                 <legend class="border-bottom mb-4">Join Today</legend>
@@ -17,14 +17,14 @@
                     <input type="password" class="form-control" id="password" name="password" required>
                 </div>
             </fieldset>
-            <div class="form-group">
+            <div class="form-group mb-3">
                 <button class="btn btn-outline-info" type="submit">Sign Up</button>
             </div>
         </form>
-    </div>
-    <div class="border-top pt-3">
-        <small class="text-muted">
-            Already Have An Account? <a class="ml-2" href="{{ url_for('login') }}">Sign In</a>
-        </small>
+        <div class="border-top pt-3">
+            <small class="text-muted">
+                Already Have An Account? <a class="ml-2" href="{{ url_for('login') }}">Sign In</a>
+            </small>
+        </div>
     </div>
 {% endblock content %}
