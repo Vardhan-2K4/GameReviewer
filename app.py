@@ -1,8 +1,8 @@
+import os
 from flask import Flask, render_template, url_for, flash, redirect, request
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager, UserMixin, login_user, current_user, logout_user, login_required
-import os
 
 # --- App Configuration ---
 app = Flask(__name__)
@@ -34,13 +34,13 @@ class User(db.Model, UserMixin):
 class Review(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     game_title = db.Column(db.String(100), nullable=False)
+    image_url = db.Column(db.String(200), nullable=False, default='https://via.placeholder.com/150')
     rating = db.Column(db.Integer, nullable=False)
     content = db.Column(db.Text, nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
 
     def __repr__(self):
         return f"Review('{self.game_title}', '{self.rating}')"
-
 
 # --- Routes ---
 @app.route("/")
@@ -89,10 +89,13 @@ def account():
 @login_required
 def new_review():
     if request.method == 'POST':
-        review = Review(game_title=request.form.get('title'),
-                        rating=request.form.get('rating'),
-                        content=request.form.get('content'),
-                        author=current_user)
+        review = Review(
+            game_title=request.form.get('title'),
+            image_url=request.form.get('image_url'),
+            rating=request.form.get('rating'),
+            content=request.form.get('content'),
+            author=current_user
+        )
         db.session.add(review)
         db.session.commit()
         flash('Your review has been created!', 'success')
@@ -108,6 +111,7 @@ def update_review(review_id):
         return redirect(url_for('home'))
     if request.method == 'POST':
         review.game_title = request.form.get('title')
+        review.image_url = request.form.get('image_url')
         review.rating = request.form.get('rating')
         review.content = request.form.get('content')
         db.session.commit()
@@ -122,12 +126,10 @@ def delete_review(review_id):
     if review.author != current_user:
         flash('You are not authorized to delete this review.', 'danger')
         return redirect(url_for('home'))
-    
     db.session.delete(review)
     db.session.commit()
     flash('Your review has been deleted!', 'success')
     return redirect(url_for('home'))
-
 
 if __name__ == '__main__':
     app.run(debug=True)
